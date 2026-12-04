@@ -9,11 +9,10 @@ def run_game():
     screen = pygame.display.set_mode((settings.screen_width, settings.screen_height))
     pygame.display.set_caption("Yes, Sir! - Chocomint Simulator")
     clock = pygame.time.Clock()
-
-    player = Chocomint(screen, settings)
+    chocomint = Chocomint(screen, settings)
 
     while True:
-        dt = clock.tick(settings.FPS) / 1000.0
+        fps = clock.tick(settings.FPS) / 1000.0
 
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
@@ -21,12 +20,11 @@ def run_game():
             elif event.type == pygame.KEYDOWN:
                 # Aperte SHIFT para ligar/desligar os patins
                 if event.key in (pygame.K_LSHIFT, pygame.K_RSHIFT):
-                    player.skates_active = not player.skates_active
+                    chocomint.skates_active = not chocomint.skates_active
 
-        player.update(dt)
-
+        chocomint.update(fps)
         screen.fill((240, 235, 225))
-        player.draw()
+        chocomint.draw()
         pygame.display.flip()
 
 if __name__ == "__main__":
