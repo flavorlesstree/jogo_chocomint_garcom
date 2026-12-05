@@ -21,7 +21,7 @@ class Table(Sprite):
         self.rect = self.image.get_rect()
         self.rect.topleft = (x, y)
 
-        # Área um pouco maior em volta da mesa para o Chocomint conseguir interagir sem precisar entrar dentro dela
+        # área um pouco maior em volta da mesa para o Chocomint conseguir interagir sem precisar entrar dentro dela
         self.interact_rect = self.rect.inflate(40, 40)
 
         #TODO: é uma ideia... mas, fazer com que cada cliente possa pedir mais de uma comida. então, o prato se ajusta para quantas comidas foram pedidas.

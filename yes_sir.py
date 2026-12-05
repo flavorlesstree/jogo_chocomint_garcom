@@ -56,9 +56,9 @@ def run_game():
                 # Aperte SHIFT para ligar/desligar os patins
                 if event.key in (pygame.K_LSHIFT, pygame.K_RSHIFT):
                     chocomint.status_skates_active = not chocomint.status_skates_active
-        chocomint.update(fps, tables, foods)
+        chocomint.update(fps, tables, counter, foods)
         foods.update(fps)
-        
+
         #seção onde tudo é mostrado na tela
         chocomint.draw()
         counter.draw()
