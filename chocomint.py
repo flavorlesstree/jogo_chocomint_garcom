@@ -201,14 +201,14 @@ class Chocomint(Sprite):
         #TODO: fazer com que isso seja ativo com botão.
         if table.status == "wants_to_order":
             individual_note = table.get_order()
-            self.notes[table.fake_id].extend(individual_note) #maior parte do tempo o fake_id é igual ao real id.
+            self.notes[table.real_id].extend(individual_note)
             table.status = "waiting_for_food"
         self.has_orders = True
     def give_orders_individual(self, counter, table):
         """Se tiver ordens de fato, irá, por meio de uma colisão E apertada de botão, entregar a uma parte específica do balcão."""
         if self.status_has_orders:
-            what_foods = self.notes[table.fake_id]
-            counter.ordered_food[table.fake_id].extend(what_foods)
+            what_foods = self.notes[table.real_id]
+            counter.ordered_food[table.real_id].extend(what_foods)
     def give_orders_all(self, counter):
         """Entrega todos os pedidos de uma vez."""
         if self.status_has_orders:
