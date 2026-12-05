@@ -2,7 +2,7 @@ import pygame
 from pygame.sprite import Sprite
 from tray import Tray
 class Chocomint(Sprite):
-    def __init__(self, screen, settings, tables, tray=None):
+    def __init__(self, screen, settings, tray=None):
         super().__init__()
         self.screen = screen
         self.settings = settings
@@ -65,9 +65,10 @@ class Chocomint(Sprite):
             if keys[pygame.K_SPACE] and self.status_is_holding_food is True:
                 self.throw_food(foods)
             if keys[pygame.K_e]:
-                for table in tables:
+                for table in tables: #para pegar entrega
                     self.take_orders(table)
-                self.give_orders_all(counter)
+                self.give_orders_all(counter) #para dá para a cozinha
+                self.pick_up_food(counter) #para pegar a comida e deixar no prato
         if input_dir.length() > 0:
             input_dir = input_dir.normalize()
             self.facing_dir = input_dir
@@ -187,18 +188,17 @@ class Chocomint(Sprite):
             #TODO: quando a mesa receber a comida, limpa as notas dela com o clear_notes_from_singular_table. Senão, no próximo pedido da mesma mesa, o antigo vai junto pra cozinha.
 
     def pick_up_food(self, counter):
-        """Pega o objeto Food que já estava pronto no balcão."""
-        #TODO: fazer com que isso seja ativo com botão.
-        for table_id, each_food in counter.ready_food.items():
-            if counter.ready_food[table_id] != []:
-                break
-        if counter.ready_food[table_id]:
-            if self.held_tray is None:
-                self.held_tray = Tray(self.rect.center)  # cria uma bandeja se não estiver segurando uma
-
-            if self.held_tray.add_food(counter.ready_food):
-                    self.status_is_holding_food = True
-                    counter.ready_food[table_id] = None  #TODO: Remove o máximo de comida do balcão. 
+        """Pega a comida pronta do balcão até a bandeja encher."""
+        if not self.rect.colliderect(counter.interact_rect):
+            return
+        for table_id, foods in counter.ready_food.items():
+            while foods:  # enquanto essa mesa tiver prato pronto
+                if self.held_tray is None:
+                    self.held_tray = Tray(self.rect.center)
+                if not self.held_tray.add_food(foods[0]): #se não deu pra botar.
+                    return  # bandeja cheia, o resto fica no balcão
+                foods.pop(0)  # só tira do balcão o que coube
+                self.status_is_holding_food = True
 
     def take_orders(self, table):
         """Anota o pedido da mesa no bloquinho e muda o status dela para aguardando comida."""

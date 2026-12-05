@@ -15,8 +15,8 @@ class Tray(Sprite):
         """Adiciona comida a bandeja se ainda não atingiu o limite."""
         if len(self.foods) < self.max_foods:
             self.foods.append(food)
-            return True  # Deu certo adicionar
-        return False     # Bandeja cheia!
+            return True
+        return False    
 
     def remove_food(self, food):
         """Remove comida da bandeja."""

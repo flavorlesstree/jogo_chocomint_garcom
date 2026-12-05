@@ -49,6 +49,7 @@ def run_game():
             table.draw()    
         for food in foods: 
             food.draw(screen)
+        counter.ready_food[1] = ["a", "b", "c", "d"]
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 sys.exit()
@@ -58,7 +59,6 @@ def run_game():
                     chocomint.status_skates_active = not chocomint.status_skates_active
         chocomint.update(fps, tables, counter, foods)
         foods.update(fps)
-
         #seção onde tudo é mostrado na tela
         chocomint.draw()
         counter.draw()
