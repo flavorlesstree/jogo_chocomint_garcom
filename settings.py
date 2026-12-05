@@ -33,6 +33,8 @@ class Settings:
         self.game_duration = 60         # duração do jogo em segundos
         self.max_missed_orders = 4      # número máximo de pedidos errados antes do game over
 
+        self.diner_menu = ["Hambúrguer", "Batata Frita", "Refrigerante", "Panqueca", "Omelete"]
+        self.maximum_active_tables = 1
         self.is_in_post_stress = False #
         self.levels = {
             1: {"tables": 2, "goal": 3, "time": 45, "sabotage": "none"},

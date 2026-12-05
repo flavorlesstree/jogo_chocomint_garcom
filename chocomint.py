@@ -7,7 +7,6 @@ class Chocomint(Sprite):
         self.screen = screen
         self.settings = settings
         self.screen_rect = screen.get_rect()
-
         self.held_tray = tray  # Referência à bandeja que o Chocomint está segurando (se houver)
 
         # placeholder visual (quadrado azul água-viva de 50x50)
@@ -31,13 +30,17 @@ class Chocomint(Sprite):
         self.is_holding_food = False  # Se o Chocomint está segurando comida
         self.held_food = tray.foods if tray else []  # lista de comidas que ele está segurando
         self.facing_dir = pygame.math.Vector2(1, 0)  # Última direção que ele andou
+        self.notes = {}
+        #cada mesa recebe um id nas anotações
+        for each_table_id in range(self.settings.maximum_active_tables):
+            self.notes[each_table_id] = []
 
     def trigger_shock(self):
         self.is_shocking = True
         self.shock_timer = self.settings.shock_duration 
         self.stress = 0
 
-    def update(self, dt, tables):
+    def update(self, dt, tables, foods="None"):
         # Desconta o tempo do pisca-pisca
         if self.hit_timer > 0:
             self.hit_timer -= dt
@@ -57,7 +60,7 @@ class Chocomint(Sprite):
             if keys[pygame.K_d] or keys[pygame.K_RIGHT]:
                 input_dir.x += 1
             if keys[pygame.K_SPACE] and self.is_holding_food is True:
-                self.throw_food(tables)  #TODO: Função para jogar comida (ainda não implementada)
+                self.throw_food(foods) 
 
         if input_dir.length() > 0:
             input_dir = input_dir.normalize()
@@ -189,3 +192,30 @@ class Chocomint(Sprite):
             if self.held_tray.add_food(counter.ready_food):
                     self.is_holding_food = True
                     counter.ready_food = None  #TODO: Remove o máximo de comida do balcão. 
+    def take_orders(self, table):
+        """Anota o pedido da mesa no bloquinho e muda o status dela para aguardando comida."""
+        if table.status == "wants_to_order":
+            individual_note = table.get_order()
+            if table.sabotage_fake_id:
+                self.notes[table.fake_id].extend(individual_note)
+            else:
+                self.notes[table.real_id].extend(individual_note)
+            table.status = "waiting_for_food"
+
+
+    def clear_notes_from_singular_table(self, table):
+        """Limpa as anotações de uma mesa específica."""
+        if table.real_id in self.notes:
+            self.notes[table.real_id] = []
+
+    def clear_notes_from_all_tables(self):
+            """Limpa as anotações de todas as mesas."""
+            for table_id in self.notes:
+                if len(self.notes[table_id]) > 0:
+                    self.notes[table_id] = []
+
+
+
+
+        
+
