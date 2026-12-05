@@ -33,8 +33,8 @@ class Chocomint(Sprite):
         self.facing_dir = pygame.math.Vector2(1, 0)  # Última direção que ele andou
         self.notes = {}
 
-        # cada mesa recebe um id nas anotações (de 1 até maximum_active_tables)
-        for each_table_id in range(1, self.settings.maximum_active_tables + 1):
+        # cada mesa recebe um id nas anotações (de 1 até total_tables)
+        for each_table_id in range(1, self.settings.total_tables + 1):
             self.notes[each_table_id] = []
 
     def trigger_shock(self):
@@ -203,7 +203,7 @@ class Chocomint(Sprite):
             individual_note = table.get_order()
             self.notes[table.real_id].extend(individual_note)
             table.status = "waiting_for_food"
-        self.has_orders = True
+        self.status_has_orders = True
     def give_orders_individual(self, counter, table):
         """Se tiver ordens de fato, irá, por meio de uma colisão E apertada de botão, entregar a uma parte específica do balcão."""
         if self.status_has_orders:

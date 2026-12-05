@@ -34,7 +34,10 @@ class Settings:
         self.max_missed_orders = 4      # número máximo de pedidos errados antes do game over
 
         self.diner_menu = ["Hambúrguer", "Batata Frita", "Refrigerante", "Panqueca", "Omelete"]
-        self.maximum_active_tables = 1
+        #quantas estão conseguindo pedindo coisas ao mesmo tempo.
+        self.maximum_active_tables = 2
+        #o total de mesas
+        self.total_tables = 4
         self.is_in_post_stress = False #
         self.levels = {
             1: {"tables": 2, "goal": 3, "time": 45, "sabotage": "none"},

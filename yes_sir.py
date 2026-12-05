@@ -58,6 +58,7 @@ def run_game():
                     chocomint.status_skates_active = not chocomint.status_skates_active
         chocomint.update(fps, tables, foods)
         foods.update(fps)
+        
         #seção onde tudo é mostrado na tela
         chocomint.draw()
         counter.draw()
