@@ -5,7 +5,7 @@ from settings import Settings
 from chocomint import Chocomint
 from table import Table
 from food import Food
-from game_stats import GameStats as gs
+import game_stats as gs
 import game_functions as gf
 import counter as c
 import hud as h
@@ -16,9 +16,12 @@ def run_game():
     screen = pygame.display.set_mode((settings.screen_width, settings.screen_height))
     pygame.display.set_caption("Yes, Sir! - Chocomint Simulator")
     clock = pygame.time.Clock()
+
+    ##importações de outras classes ----
     chocomint = Chocomint(screen, settings)
     counter = c.Counter(screen, settings)
     hud = h.Hud(screen, settings)
+    stats = gs.GameStats(settings)
     tables = Group()
     foods = Group()
     # Posições (x, y) das 4 mesas na direita da tela:
@@ -38,7 +41,7 @@ def run_game():
         if table.real_id == 1:
             table.generate_order()
 
-    while gs.game_active:
+    while stats.game_active:
         fps = clock.tick(settings.FPS) / 1000.0
         screen.fill((240, 235, 225))
         #para desenhar as mesas
@@ -52,8 +55,7 @@ def run_game():
             elif event.type == pygame.KEYDOWN:
                 # Aperte SHIFT para ligar/desligar os patins
                 if event.key in (pygame.K_LSHIFT, pygame.K_RSHIFT):
-                    chocomint.skates_active = not chocomint.skates_active
-    
+                    chocomint.status_skates_active = not chocomint.status_skates_active
         chocomint.update(fps, tables, foods)
         foods.update(fps)
         #seção onde tudo é mostrado na tela

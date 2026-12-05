@@ -24,7 +24,7 @@ class Tray(Sprite):
             self.foods.remove(food)
 
     def get_food_types(self):
-        """Retorna só os nomes/tipos das comidas na bandeja (ex: ['X', 'Y']) para conferir o pedido."""
+        """Retorna só os nomes/tipos das comidas na bandeja para conferir o pedido."""
         return [food.food_type for food in self.foods]
 
     def update_position(self, new_pos):

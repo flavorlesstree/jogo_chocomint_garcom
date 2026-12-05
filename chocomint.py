@@ -19,28 +19,30 @@ class Chocomint(Sprite):
         self.pos = pygame.math.Vector2(self.rect.center)
         self.vel = pygame.math.Vector2(0, 0)
 
-        # Estados do Chocomint
-        self.skates_active = False  # Patins / rodinhas
+        # Estados do Chocomint  
+        self.status_skates_active = False  # Patins / rodinhas. 
         self.stress = 0.0
-        self.is_shocking = False
+        self.status_is_shocking = False
+        self.status_has_orders = False
         self.shock_timer = 0.0
         self.hit_timer = 0.0  # Tempo piscando e atordoado após bater
-
+        
         #Estados em relação a comida
-        self.is_holding_food = False  # Se o Chocomint está segurando comida
+        self.status_is_holding_food = False  # Se o Chocomint está segurando comida
         self.held_food = tray.foods if tray else []  # lista de comidas que ele está segurando
         self.facing_dir = pygame.math.Vector2(1, 0)  # Última direção que ele andou
         self.notes = {}
-        #cada mesa recebe um id nas anotações
-        for each_table_id in range(self.settings.maximum_active_tables):
+
+        # cada mesa recebe um id nas anotações (de 1 até maximum_active_tables)
+        for each_table_id in range(1, self.settings.maximum_active_tables + 1):
             self.notes[each_table_id] = []
 
     def trigger_shock(self):
-        self.is_shocking = True
+        self.status_is_shocking = True
         self.shock_timer = self.settings.shock_duration 
         self.stress = 0
 
-    def update(self, dt, tables, foods="None"):
+    def update(self, dt, tables, foods=None):
         # Desconta o tempo do pisca-pisca
         if self.hit_timer > 0:
             self.hit_timer -= dt
@@ -59,7 +61,7 @@ class Chocomint(Sprite):
                 input_dir.x -= 1
             if keys[pygame.K_d] or keys[pygame.K_RIGHT]:
                 input_dir.x += 1
-            if keys[pygame.K_SPACE] and self.is_holding_food is True:
+            if keys[pygame.K_SPACE] and self.status_is_holding_food is True:
                 self.throw_food(foods) 
 
         if input_dir.length() > 0:
@@ -70,7 +72,7 @@ class Chocomint(Sprite):
         if self.hit_timer > 0:
             #se acabou de bater e de patins.
             self.vel = self.vel.lerp(pygame.math.Vector2(0, 0), 5.0 * dt)
-        elif not self.skates_active: #se não estava de patins
+        elif not self.status_skates_active: #se não estava de patins
             self.vel = input_dir * self.settings.speed * 60 
         else:
             # se estava com patins, não bateu em nada. em resumo, como funciona a velocidade normalmente.
@@ -124,7 +126,7 @@ class Chocomint(Sprite):
 
         if hit_x or hit_y: #se acabou batendo...
             self.pos = pygame.math.Vector2(self.rect.center) # sincroniza a posição real com o rect travado na parede/mesa
-            if self.skates_active and self.vel.length() > 200 and self.hit_timer <= 0: #e estava de patins
+            if self.status_skates_active and self.vel.length() > 200 and self.hit_timer <= 0: #e estava de patins
                 self.stress += 30  # aumenta o estresse.
                 self.hit_timer = 0.5  # fica 0.5s piscando e quicando para trás
                 if hit_x:
@@ -142,17 +144,17 @@ class Chocomint(Sprite):
             self.trigger_shock()
 
         # temporizador visual do choque
-        if self.is_shocking:
+        if self.status_is_shocking:
             self.shock_timer -= dt
             if self.shock_timer <= 0:
-                self.is_shocking = False
+                self.status_is_shocking = False
 
         #se existir a bandeja.
         if self.held_tray: 
             self.held_tray.update_position(self.rect.center)
     def draw(self):
         # desenha área do choque se estiver descarregando
-        if self.is_shocking:
+        if self.status_is_shocking:
             pygame.draw.circle(self.screen, (255, 255, 100), self.rect.center, self.settings.shock_radius, 4)
 
         # se estiver no tempo de batida, pula o desenho em frames alternados para piscar
@@ -160,59 +162,69 @@ class Chocomint(Sprite):
             return
 
         # Muda a cor se estiver de patins (ciano brilhante) ou normal (azul)
-        color = (0, 220, 255) if self.skates_active else (70, 130, 230)
+        color = (0, 220, 255) if self.status_skates_active else (70, 130, 230)
         self.image.fill((0, 0, 0, 0))
         pygame.draw.rect(self.image, color, (0, 0, 50, 50), border_radius=12)
         self.screen.blit(self.image, self.rect)
     def throw_food(self, foods):
         """Arremessa a última comida da bandeja na direção em que o Chocomint está olhando."""
         if self.held_tray is not None and len(self.held_tray.foods) > 0 and self.hit_timer <= 0: # só joga se tiver uma bandeja na mão, não estiver vazia e o Chocomint não estiver atordoado
-            # Tira o último prato da bandeja (LIFO - o prato de cima)
+            # tira o último prato da bandeja
             food_to_throw = self.held_tray.foods.pop()
 
-            # Coloca o prato no centro do Chocomint e aponta para a direção em que ele está virado
+            # coloca o prato no centro do Chocomint e aponta para a direção em que ele está virado
             food_to_throw.pos = pygame.math.Vector2(self.rect.center)
             food_to_throw.rect.center = self.rect.center
             food_to_throw.direction = self.facing_dir.copy()
 
-            # Adiciona a comida no Group do jogo para ela começar a voar
+            # adiciona a comida no Group do jogo para ela começar a voar
             foods.add(food_to_throw)
 
-            # Se a bandeja esvaziou depois desse arremesso, guarda/limpa a bandeja
+            # se a bandeja esvaziou depois desse arremesso, guarda/limpa a bandeja
             if len(self.held_tray.foods) == 0:
                 self.held_tray = None
-                self.is_holding_food = False
+                self.status_is_holding_food = False
 
     def pick_up_food(self, counter):
         """Pega o objeto Food que já estava pronto no balcão."""
+        #TODO: fazer com que isso seja ativo com botão.
         if counter.ready_food is not None:
             if self.held_tray is None:
                 self.held_tray = Tray(self.rect.center)  # Cria uma bandeja se não estiver segurando uma
 
             if self.held_tray.add_food(counter.ready_food):
-                    self.is_holding_food = True
+                    self.status_is_holding_food = True
                     counter.ready_food = None  #TODO: Remove o máximo de comida do balcão. 
+
     def take_orders(self, table):
         """Anota o pedido da mesa no bloquinho e muda o status dela para aguardando comida."""
+        #TODO: fazer com que isso seja ativo com botão.
         if table.status == "wants_to_order":
             individual_note = table.get_order()
-            if table.sabotage_fake_id:
-                self.notes[table.fake_id].extend(individual_note)
-            else:
-                self.notes[table.real_id].extend(individual_note)
+            self.notes[table.fake_id].extend(individual_note) #maior parte do tempo o fake_id é igual ao real id.
             table.status = "waiting_for_food"
-
-
+        self.has_orders = True
+    def give_orders_individual(self, counter, table):
+        """Se tiver ordens de fato, irá, por meio de uma colisão E apertada de botão, entregar a uma parte específica do balcão."""
+        if self.status_has_orders:
+            what_foods = self.notes[table.fake_id]
+            counter.ordered_food[table.fake_id].extend(what_foods)
+    def give_orders_all(self, counter):
+        """Entrega todos os pedidos de uma vez."""
+        if self.status_has_orders:
+            for each_note, what_foods in self.notes:
+                counter.ordered_food[each_note].extend(what_foods)
+                
     def clear_notes_from_singular_table(self, table):
         """Limpa as anotações de uma mesa específica."""
         if table.real_id in self.notes:
             self.notes[table.real_id] = []
 
     def clear_notes_from_all_tables(self):
-            """Limpa as anotações de todas as mesas."""
-            for table_id in self.notes:
-                if len(self.notes[table_id]) > 0:
-                    self.notes[table_id] = []
+        """Limpa as anotações de todas as mesas."""
+        for table_id in self.notes:
+            if len(self.notes[table_id]) > 0:
+                self.notes[table_id] = []
 
 
 

@@ -1,6 +1,6 @@
 class GameStats:
     def __init__(self, settings):
-        self.reset_stats()
+        self.reset_stats(settings)
         self.game_active = True
         self.level = 1
         self.score = 0
