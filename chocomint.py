@@ -1,13 +1,15 @@
 import pygame
 from pygame.sprite import Sprite
-
+from tray import Tray
 class Chocomint(Sprite):
-    def __init__(self, screen, settings):
+    def __init__(self, screen, settings, tray=None):
         super().__init__()
         self.screen = screen
         self.settings = settings
         self.screen_rect = screen.get_rect()
-    
+
+        self.held_tray = tray  # Referência à bandeja que o Chocomint está segurando (se houver)
+
         # placeholder visual (quadrado azul água-viva de 50x50)
         self.image = pygame.Surface((50, 50), pygame.SRCALPHA)
         pygame.draw.rect(self.image, (70, 130, 230), (0, 0, 50, 50), border_radius=12)
@@ -24,6 +26,11 @@ class Chocomint(Sprite):
         self.is_shocking = False
         self.shock_timer = 0.0
         self.hit_timer = 0.0  # Tempo piscando e atordoado após bater
+
+        #Estados em relação a comida
+        self.is_holding_food = False  # Se o Chocomint está segurando comida
+        self.held_food = tray.foods if tray else []  # lista de comidas que ele está segurando
+        self.facing_dir = pygame.math.Vector2(1, 0)  # Última direção que ele andou
 
     def trigger_shock(self):
         self.is_shocking = True
@@ -49,16 +56,19 @@ class Chocomint(Sprite):
                 input_dir.x -= 1
             if keys[pygame.K_d] or keys[pygame.K_RIGHT]:
                 input_dir.x += 1
+            if keys[pygame.K_SPACE] and self.is_holding_food is True:
+                self.throw_food(tables)  #TODO: Função para jogar comida (ainda não implementada)
 
         if input_dir.length() > 0:
             input_dir = input_dir.normalize()
+            self.facing_dir = input_dir
 
         # A VELOCIDADE ---- movimento normal vs. Patins (inércia/deslize), tipo de velocidade utilizada.
         if self.hit_timer > 0:
             #se acabou de bater e de patins.
             self.vel = self.vel.lerp(pygame.math.Vector2(0, 0), 5.0 * dt)
-        elif not self.skates_active:
-            self.vel = input_dir * self.settings.speed * 60 #se não estava de patins
+        elif not self.skates_active: #se não estava de patins
+            self.vel = input_dir * self.settings.speed * 60 
         else:
             # se estava com patins, não bateu em nada. em resumo, como funciona a velocidade normalmente.
             target_vel = input_dir * (self.settings.speed_multiplier * self.settings.speed) * 60
@@ -115,9 +125,9 @@ class Chocomint(Sprite):
                 self.stress += 30  # aumenta o estresse.
                 self.hit_timer = 0.5  # fica 0.5s piscando e quicando para trás
                 if hit_x:
-                    self.vel.x = -self.vel.x * 0.7  # Quica no eixo horizontal
+                    self.vel.x = -self.vel.x * 0.7  # vai para trás, ao contrário de qual caminho estava indo.
                 if hit_y:
-                    self.vel.y = -self.vel.y * 0.7  # Quica no eixo vertical
+                    self.vel.y = -self.vel.y * 0.7  # mesma coisa, só q pra y.
             else:
                 if hit_x: #se não, só para o movimento no eixo que bateu, sem quicar.
                     self.vel.x = 0
@@ -134,6 +144,9 @@ class Chocomint(Sprite):
             if self.shock_timer <= 0:
                 self.is_shocking = False
 
+        #se existir a bandeja.
+        if self.held_tray: 
+            self.held_tray.update_position(self.rect.center)
     def draw(self):
         # desenha área do choque se estiver descarregando
         if self.is_shocking:
@@ -148,3 +161,31 @@ class Chocomint(Sprite):
         self.image.fill((0, 0, 0, 0))
         pygame.draw.rect(self.image, color, (0, 0, 50, 50), border_radius=12)
         self.screen.blit(self.image, self.rect)
+    def throw_food(self, foods):
+        """Arremessa a última comida da bandeja na direção em que o Chocomint está olhando."""
+        if self.held_tray is not None and len(self.held_tray.foods) > 0 and self.hit_timer <= 0: # só joga se tiver uma bandeja na mão, não estiver vazia e o Chocomint não estiver atordoado
+            # Tira o último prato da bandeja (LIFO - o prato de cima)
+            food_to_throw = self.held_tray.foods.pop()
+
+            # Coloca o prato no centro do Chocomint e aponta para a direção em que ele está virado
+            food_to_throw.pos = pygame.math.Vector2(self.rect.center)
+            food_to_throw.rect.center = self.rect.center
+            food_to_throw.direction = self.facing_dir.copy()
+
+            # Adiciona a comida no Group do jogo para ela começar a voar
+            foods.add(food_to_throw)
+
+            # Se a bandeja esvaziou depois desse arremesso, guarda/limpa a bandeja
+            if len(self.held_tray.foods) == 0:
+                self.held_tray = None
+                self.is_holding_food = False
+
+    def pick_up_food(self, counter):
+        """Pega o objeto Food que já estava pronto no balcão."""
+        if counter.ready_food is not None:
+            if self.held_tray is None:
+                self.held_tray = Tray(self.rect.center)  # Cria uma bandeja se não estiver segurando uma
+
+            if self.held_tray.add_food(counter.ready_food):
+                    self.is_holding_food = True
+                    counter.ready_food = None  #TODO: Remove o máximo de comida do balcão. 

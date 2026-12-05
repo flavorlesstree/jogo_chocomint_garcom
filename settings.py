@@ -10,7 +10,6 @@ class Settings:
     """
     def __init__(self):
         #TODO: fazer alterações na tela quando ele estiver estressado demais, tipo borrando a tela, ou invertendo controles, etc.
-        #TODO: fazer com que quando ele bater de cara na parede, ele ganhe estresse, e se bater de patins, ganhe mais estresse ainda.
         #TODO: quando ele estiver em pós-estresse, ficar mais lento, com mais chance dos comandos não responderem.
         self.FPS = 60
         self.screen_width = 1200
