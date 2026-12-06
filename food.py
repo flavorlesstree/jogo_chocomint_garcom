@@ -1,5 +1,15 @@
 import pygame
 from pygame.sprite import Sprite
+from assets import load_image
+
+# qual imagem (dentro de sprites/) representa cada comida do cardápio
+FOOD_SPRITES = {
+    "Hambúrguer": "spr_hamburguer.png",
+    "Batata Frita": "spr_batata_frita.png",
+    "Refrigerante": "spr_refrigerante.png",
+    "Panqueca": "spr_panqueca.png",
+    "Omelete": "spr_omelete.png",
+}
 
 class Food(Sprite):
     """Representa um prato arremessado pelo Chocomint."""
@@ -8,9 +18,8 @@ class Food(Sprite):
         self.screen = screen
         self.food_type = food_type
         self.speed = 400  # Velocidade em pixels por segundo
-        # Visual placeholder do prato (círculo vermelho de 24x24)
-        self.image = pygame.Surface((24, 24), pygame.SRCALPHA)
-        pygame.draw.circle(self.image, (220, 60, 60), (12, 12), 12)
+        sprite_name = FOOD_SPRITES.get(food_type, "spr_hamburguer.png")
+        self.image = load_image(sprite_name, (36, 36), keep_ratio=True)
         self.rect = self.image.get_rect(center=pos)
 
         self.pos = pygame.math.Vector2(pos)

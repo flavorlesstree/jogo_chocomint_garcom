@@ -41,6 +41,12 @@ class Counter(Sprite):
                     self.cook_timers[table_id] = 0.0  
                     #TODO: dps adicionar um relogiozinho, mas agora, não é importante. tbm, fazer com que visualmente mostre no counter.
 
+    def clear_table(self, table_id):
+        """Apaga tudo que a cozinha tinha dessa mesa (quando o cliente vai embora)."""
+        self.ordered_food[table_id] = []
+        self.ready_food[table_id] = []
+        self.cook_timers[table_id] = 0.0
+
     def draw(self):
         """Desenha o balcão na tela."""
         self.screen.blit(self.image, self.rect)

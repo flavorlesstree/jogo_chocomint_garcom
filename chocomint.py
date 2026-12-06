@@ -1,6 +1,7 @@
 import pygame
 from pygame.sprite import Sprite
 from tray import Tray
+from assets import load_image
 class Chocomint(Sprite):
     def __init__(self, screen, settings, tray=None):
         super().__init__()
@@ -10,9 +11,8 @@ class Chocomint(Sprite):
         self.held_tray = tray 
         self.throw_timer = 0.0
 
-        # placeholder visual (quadrado azul água-viva de 50x50)
-        self.image = pygame.Surface((50, 50), pygame.SRCALPHA)
-        pygame.draw.rect(self.image, (70, 130, 230), (0, 0, 50, 50), border_radius=12)
+        # sprite do Chocomint (50x50); se não achar a imagem, usa um quadrado azul água-viva
+        self.image = load_image("spr_chocomint.png", (50, 50), fallback_color=(70, 130, 230))
         self.rect = self.image.get_rect()
         self.rect.center = self.screen_rect.center
 
@@ -165,11 +165,10 @@ class Chocomint(Sprite):
         if self.hit_timer > 0 and int(self.hit_timer * 15) % 2 == 0:
             return
 
-        # Muda a cor se estiver de patins (ciano brilhante) ou normal (azul)
-        color = (0, 220, 255) if self.status_skates_active else (70, 130, 230)
-        self.image.fill((0, 0, 0, 0))
-        pygame.draw.rect(self.image, color, (0, 0, 50, 50), border_radius=12)
         self.screen.blit(self.image, self.rect)
+        # de patins: contorno ciano brilhante em volta
+        if self.status_skates_active:
+            pygame.draw.rect(self.screen, (0, 220, 255), self.rect, 3, border_radius=12)
         if self.held_tray:
             self.held_tray.draw(self.screen)
 
