@@ -26,10 +26,9 @@ class Table(Sprite):
         #TODO: é uma ideia... mas, fazer com que cada cliente possa pedir mais de uma comida. então, o prato se ajusta para quantas comidas foram pedidas.
         self.has_order = False
         #estados possíveis: "empty", "wants_to_order", "waiting_for_food", "eating", "done"
-        #TODO: atualmente, o empty, e o wants_to_order, eating são os únicos implementados. o waiting_for_food e o done ainda não.
+        #TODO:
         self.status = "empty"
 
-        # Cada item dessa lista é a lista de comidas de uma pessoa na mesa: ex: [['X'], ['Y', 'Z']]
         self.order = []
         self.font = pygame.font.SysFont(None, 28)
     def receive_food(self, food): #

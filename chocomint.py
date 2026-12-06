@@ -7,7 +7,8 @@ class Chocomint(Sprite):
         self.screen = screen
         self.settings = settings
         self.screen_rect = screen.get_rect()
-        self.held_tray = tray  # Referência à bandeja que o Chocomint está segurando (se houver)
+        self.held_tray = tray 
+        self.throw_timer = 0.0
 
         # placeholder visual (quadrado azul água-viva de 50x50)
         self.image = pygame.Surface((50, 50), pygame.SRCALPHA)
@@ -21,7 +22,7 @@ class Chocomint(Sprite):
 
         # Estados do Chocomint  
         self.status_skates_active = False  # Patins / rodinhas. 
-        self.stress = max(0,100)
+        self.stress = 0
         self.status_is_shocking = False
         self.shock_timer = 0.0
         self.hit_timer = 0.0  # Tempo piscando e atordoado após bater
@@ -47,6 +48,8 @@ class Chocomint(Sprite):
         # Desconta o tempo do pisca-pisca
         if self.hit_timer > 0:
             self.hit_timer -= dt
+        if self.throw_timer > 0: #se estiver ativo, fica diminuindo
+            self.throw_timer -= dt
 
         #o vector 2 serve para evitar o problema da diagonal ficar mais rápida por causa de pitágoras, além de já ter distância pronta
         keys = pygame.key.get_pressed()
@@ -64,11 +67,6 @@ class Chocomint(Sprite):
                 input_dir.x += 1
             if keys[pygame.K_SPACE] and self.status_is_holding_food is True:
                 self.throw_food(foods)
-            if keys[pygame.K_e]:
-                for table in tables: #para pegar entrega
-                    self.take_orders(table)
-                self.give_orders_all(counter) #para dá para a cozinha
-                self.pick_up_food(counter) #para pegar a comida e deixar no prato
         if input_dir.length() > 0:
             input_dir = input_dir.normalize()
             self.facing_dir = input_dir
@@ -132,7 +130,7 @@ class Chocomint(Sprite):
         if hit_x or hit_y: #se acabou batendo...
             self.pos = pygame.math.Vector2(self.rect.center) # sincroniza a posição real com o rect travado na parede/mesa
             if self.status_skates_active and self.vel.length() > 200 and self.hit_timer <= 0: #e estava de patins
-                self.stress += 30  # aumenta o estresse.
+                self.change_stress(30)  # aumenta o estresse.
                 self.hit_timer = 0.5  # fica 0.5s piscando e quicando para trás
                 if hit_x:
                     self.vel.x = -self.vel.x * 0.7  # vai para trás, ao contrário de qual caminho estava indo.
@@ -157,6 +155,7 @@ class Chocomint(Sprite):
         #se existir a bandeja.
         if self.held_tray: 
             self.held_tray.update_position(self.rect.center)
+        
     def draw(self):
         # desenha área do choque se estiver descarregando
         if self.status_is_shocking:
@@ -171,10 +170,13 @@ class Chocomint(Sprite):
         self.image.fill((0, 0, 0, 0))
         pygame.draw.rect(self.image, color, (0, 0, 50, 50), border_radius=12)
         self.screen.blit(self.image, self.rect)
+        if self.held_tray:
+            self.held_tray.draw(self.screen)
 
     def throw_food(self, foods):
         """Arremessa a última comida da bandeja na direção em que o Chocomint está olhando, checando se ."""
-        if self.held_tray is not None and len(self.held_tray.foods) > 0 and self.hit_timer <= 0: # só joga se tiver uma bandeja na mão, não estiver vazia e o Chocomint não estiver atordoado
+        if (self.held_tray is not None and len(self.held_tray.foods) > 0 and self.hit_timer <= 0 and self.throw_timer <= 0):
+            self.throw_timer = self.settings.throw_delay 
             food_to_throw = self.held_tray.foods.pop() #sai
             food_to_throw.pos = pygame.math.Vector2(self.rect.center) # coloca o prato no centro dele e aponta para a direção em que ele está virado
             food_to_throw.rect.center = self.rect.center
@@ -195,7 +197,6 @@ class Chocomint(Sprite):
             while foods:  # enquanto essa mesa tiver prato pronto
                 if self.held_tray is None:
                     self.held_tray = Tray(self.rect.center)
-                    self.held_tray.draw(self.screen)
                 if not self.held_tray.add_food(foods[0]): #se não deu pra botar.
                     return  # bandeja cheia, o resto fica no balcão
                 foods.pop(0)  # só tira do balcão o que coube
@@ -206,7 +207,7 @@ class Chocomint(Sprite):
         if self.rect.colliderect(table.interact_rect) and table.status == "wants_to_order":
             individual_note = table.get_order()
             self.notes[table.real_id].extend(individual_note)
-            table.status = "waiting_for_food"
+            table.status = "waiting_for_food" #tenho q trocar isso depois.
             self.tables_pending.add(table.real_id)
 
     def give_orders_all(self, counter):
@@ -226,4 +227,13 @@ class Chocomint(Sprite):
         for table_id in self.notes:
             if len(self.notes[table_id]) > 0:
                 self.notes[table_id] = []
+    def change_stress(self, amount):
+        self.stress = min(self.settings.max_stress, max(0, self.stress + amount))
+    def interact(self, tables, counter):
+        """Anota os pedidos das mesas e entrega à cozinha."""
+        if self.hit_timer > 0:    # atordoado não age
+            return
+        for table in tables:
+            self.take_orders(table)
+        self.give_orders_all(counter)
                 

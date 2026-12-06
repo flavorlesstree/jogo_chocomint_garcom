@@ -49,29 +49,32 @@ def run_game():
         for table in tables:
             table.draw()    
         for food in foods:
-            table = food.update(fps, tables)      # devolve a mesa que bateu, ou None
-            if table:
-                result = table.receive_food(food)
+            table_or_result_hit = food.update(fps, tables)
+            if table_or_result_hit == "wasted": # devolve a mesa que bateu, None, ou foi desperdiçada.
+                pass      
+            elif table_or_result_hit:
+                result = table_or_result_hit.receive_food(food)
                 food.kill()
                 if result == "correct":
-                    chocomint.stress -= settings.stress_relief_food
-                    if table.status == "eating":
-                        chocomint.clear_notes_from_singular_table(table)
+                    chocomint.change_stress(-settings.stress_relief_food)
+                    if table_or_result_hit.status == "eating":
+                        chocomint.clear_notes_from_singular_table(table_or_result_hit)
                 else:
-                    chocomint.stress += settings.stress_wrong_food
+                    chocomint.change_stress(settings.stress_wrong_food) 
             if food.alive():
                 food.draw()            
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 sys.exit()
             elif event.type == pygame.KEYDOWN:
-                # Aperte SHIFT para ligar/desligar os patins
                 if event.key in (pygame.K_LSHIFT, pygame.K_RSHIFT):
                     chocomint.status_skates_active = not chocomint.status_skates_active
+                elif event.key == pygame.K_e:
+                    chocomint.interact(tables, counter)
+                elif event.key == pygame.K_f:
+                    chocomint.pick_up_food(counter)
         chocomint.update(fps, tables, counter, foods)
-        foods.update(fps)
         counter.update(fps)
-
         #seção onde tudo é mostrado na tela
         chocomint.draw()
         counter.draw()

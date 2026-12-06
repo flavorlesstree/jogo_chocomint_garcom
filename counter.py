@@ -38,7 +38,7 @@ class Counter(Sprite):
                             new_food = Food(self.screen, self.rect.center, pygame.math.Vector2(0, 0), food_type=name)
                             self.ready_food[table_id].append(new_food)
                     self.ordered_food[table_id] = []
-                    self.cook_timers[table_id] = 0.0
+                    self.cook_timers[table_id] = 0.0  
                     #TODO: dps adicionar um relogiozinho, mas agora, não é importante. tbm, fazer com que visualmente mostre no counter.
 
     def draw(self):

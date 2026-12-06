@@ -35,7 +35,9 @@ class Tray(Sprite):
             food.rect.center = self.rect.center
 
     def draw(self, screen):
-        """Desenha a bandeja e as comidas nela."""
+        """Desenha a bandeja e as comidas nela, lado a lado."""
         screen.blit(self.image, self.rect)
-        for food in self.foods:
-            food.draw(screen)
+        for i, food in enumerate(self.foods):
+            # i = 0, 1, 2  ->  -26, 0, +26 pixels a partir do centro
+            food.rect.center = (self.rect.centerx + (i - 1) * 26, self.rect.centery - 30)
+            food.draw()

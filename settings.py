@@ -20,6 +20,7 @@ class Settings:
         self.speed = 5
         self.interact_distance = 70 #quanto de distância o chocomint consegue interagir com objetos
         self.speed_multiplier = 1.8 #quanto mais rápido o chocomint vai com patins
+        self.throw_delay = 0.3
 
         #estresse, choque
         self.max_stress = 100
