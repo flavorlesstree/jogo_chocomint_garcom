@@ -4,7 +4,6 @@ from pygame.sprite import Sprite
 
 class Table(Sprite):
     """Representa uma mesa do restaurante que faz pedidos."""
-
     def __init__(self, screen, settings, real_id, x, y, people_count=2):
         super().__init__()
         self.screen = screen
@@ -33,7 +32,18 @@ class Table(Sprite):
         # Cada item dessa lista é a lista de comidas de uma pessoa na mesa: ex: [['X'], ['Y', 'Z']]
         self.order = []
         self.font = pygame.font.SysFont(None, 28)
-
+    def receive_food(self, food): #
+        """Apenas checa se a comida ATUAL está certa"""
+        #if self.status != "waiting_for_food":
+            #return "wrong"  --para eventuais níveis mais difiíceis.
+        for each_order in self.order:
+            if food.food_type in each_order and self.status == "waiting_for_food":
+                each_order.remove(food.food_type)
+                if all(not item for item in self.order):
+                    self.clear_order()
+                return "correct" 
+        return "wrong" #deve ser mostrado de alguma forma q n sumiu do nada, só ficou errado.
+    
     def generate_order(self, food_wanted=1):
         """Cria ou adiciona novos pedidos para cada pessoa da mesa sem sobrescrever."""
         #TODO: ideia, novamente, mas fazer com que tenha tipo, várias variações. talvez até tipo, tipos diferentes de comidas dependendo do dia? talvez fazer no futuro.
@@ -65,7 +75,7 @@ class Table(Sprite):
         return self.order
 
     def clear_order(self):
-        """Limpa o pedido depois que foi entregue."""
+        """Limpa o pedido depois que TODOS foram entregue."""
         self.order = []
         self.has_order = False
         self.status = "eating"

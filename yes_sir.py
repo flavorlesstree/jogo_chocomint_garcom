@@ -48,8 +48,19 @@ def run_game():
         #para desenhar as mesas
         for table in tables:
             table.draw()    
-        for food in foods: 
-            food.draw(screen)
+        for food in foods:
+            table = food.update(fps, tables)      # devolve a mesa que bateu, ou None
+            if table:
+                result = table.receive_food(food)
+                food.kill()
+                if result == "correct":
+                    chocomint.stress -= settings.stress_relief_food
+                    if table.status == "eating":
+                        chocomint.clear_notes_from_singular_table(table)
+                else:
+                    chocomint.stress += settings.stress_wrong_food
+            if food.alive():
+                food.draw()            
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 sys.exit()
@@ -60,6 +71,7 @@ def run_game():
         chocomint.update(fps, tables, counter, foods)
         foods.update(fps)
         counter.update(fps)
+
         #seção onde tudo é mostrado na tela
         chocomint.draw()
         counter.draw()
