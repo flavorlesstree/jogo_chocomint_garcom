@@ -5,10 +5,12 @@ from settings import Settings
 from chocomint import Chocomint
 from table import Table
 from food import Food
-import game_stats as gs
+import game_stats
 import game_functions as gf
 import counter as c
 import hud as h
+
+#TODO: que hora eu acordo amanhã pra começar a trabalhar no jogo??? eu ainda tenho q fazer os gráficos, não gostei da posição das mesas atualmente.
 
 def run_game():
     pygame.init()
@@ -21,7 +23,7 @@ def run_game():
     chocomint = Chocomint(screen, settings)
     counter = c.Counter(screen, settings)
     hud = h.Hud(screen, settings)
-    stats = gs.GameStats(settings)
+    gs = game_stats.GameStats(settings)
     tables = Group()
     foods = Group()
     # Posições (x, y) das 4 mesas na direita da tela:
@@ -40,8 +42,7 @@ def run_game():
     for table in tables:
         if table.real_id == 1:
             table.generate_order()
-
-    while stats.game_active:
+    while gs.game_active:
         fps = clock.tick(settings.FPS) / 1000.0
         screen.fill((240, 235, 225))
         #para desenhar as mesas
@@ -49,7 +50,6 @@ def run_game():
             table.draw()    
         for food in foods: 
             food.draw(screen)
-        counter.ready_food[1] = ["a", "b", "c", "d"]
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 sys.exit()
@@ -59,6 +59,7 @@ def run_game():
                     chocomint.status_skates_active = not chocomint.status_skates_active
         chocomint.update(fps, tables, counter, foods)
         foods.update(fps)
+        counter.update(fps)
         #seção onde tudo é mostrado na tela
         chocomint.draw()
         counter.draw()

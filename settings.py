@@ -27,11 +27,13 @@ class Settings:
         self.stress_wrong_food = 30     # penalidade por entregar prato errado
         self.stress_relief_food = 20    # quanto alivia ao acertar o pedido
         self.shock_radius = 150         # tamanho da área do choque
-        self.shock_duration = 2       # tempo (em segundos) que o choque fica ativo
+        self.shock_duration = 5       # tempo (em segundos) que o choque fica ativo
         self.hit_timer = 0.0  # Tempo piscando após bater
+
 
         self.game_duration = 60         # duração do jogo em segundos
         self.max_missed_orders = 4      # número máximo de pedidos errados antes do game over
+        self.time_to_do_food = 1500
 
         self.diner_menu = ["Hambúrguer", "Batata Frita", "Refrigerante", "Panqueca", "Omelete"]
         #quantas estão conseguindo pedindo coisas ao mesmo tempo.

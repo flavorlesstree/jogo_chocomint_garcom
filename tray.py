@@ -6,9 +6,9 @@ class Tray(Sprite):
         super().__init__()
         self.position = pygame.Vector2(position)
         self.max_foods = max_foods
-        self.foods = []  # Única fonte da verdade: guarda os objetos Food na bandeja
+        self.foods = [] 
         self.image = pygame.Surface((30, 30), pygame.SRCALPHA)
-        pygame.draw.circle(self.image, (200, 200, 200), (15, 15), 15)  # Bandeja cinza
+        pygame.draw.circle(self.image, (200, 200, 200), (15, 15), 15)  
         self.rect = self.image.get_rect(center=self.position)
 
     def add_food(self, food):

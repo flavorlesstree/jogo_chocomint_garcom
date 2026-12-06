@@ -225,9 +225,4 @@ class Chocomint(Sprite):
         for table_id in self.notes:
             if len(self.notes[table_id]) > 0:
                 self.notes[table_id] = []
-
-
-
-
-        
-
+                
