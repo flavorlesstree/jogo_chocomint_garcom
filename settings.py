@@ -32,8 +32,24 @@ class Settings:
         self.hit_timer = 0.0  # Tempo piscando após bater
 
 
-        self.game_duration = 60         # duração do jogo em segundos
-        self.max_missed_orders = 4      # número máximo de pedidos errados antes do game over
+        self.game_duration = 90         # duração do jogo em segundos
+        self.max_missed_orders = 4      # (não usado mais: agora o fim é por vidas)
+
+        # partida
+        self.max_lives = 3              # vidas: perde uma quando um cliente cansa de esperar e vai embora
+        self.patience_time = 45         # quanto tempo (s) um cliente aguenta esperar
+        self.eat_time = 4               # quanto tempo (s) a mesa fica comendo antes de liberar
+        self.order_interval = 8         # tempo médio (s) entre um pedido novo e outro
+        self.score_per_food = 10        # pontos por prato certo
+        self.score_per_order = 20       # pontos extras por completar o pedido da mesa
+        self.time_penalty_wrong = 5     # segundos perdidos ao errar um prato
+        self.time_bonus_per_order = 4   # segundos ganhos ao completar um pedido
+
+        # sabotagens
+        self.sabotage_enabled = True    # False desliga todas (bom pra testar o resto do jogo)
+        self.sabotage_first_delay = 15  # segundos até a primeira sabotagem
+        self.sabotage_interval = 18     # tempo médio (s) entre uma sabotagem e a próxima
+        self.sabotage_flash = 1.2       # segundos que o que foi sabotado pisca (a pista pro jogador)
         self.time_to_do_food = 1500
 
         self.diner_menu = ["Hambúrguer", "Batata Frita", "Refrigerante", "Panqueca", "Omelete"]

@@ -1,6 +1,7 @@
 import pygame
 from pygame.sprite import Sprite
 from tray import Tray
+from chocomint_sprites import ChocomintSprites
 class Chocomint(Sprite):
     def __init__(self, screen, settings, tray=None):
         super().__init__()
@@ -10,10 +11,15 @@ class Chocomint(Sprite):
         self.held_tray = tray 
         self.throw_timer = 0.0
 
-        # placeholder visual (quadrado azul água-viva de 50x50)
-        self.image = pygame.Surface((50, 50), pygame.SRCALPHA)
-        pygame.draw.rect(self.image, (70, 130, 230), (0, 0, 50, 50), border_radius=12)
-        self.rect = self.image.get_rect()
+        # desenho do Chocomint (camadas de 64x64 montadas em chocomint_sprites.py)
+        self.sprites = ChocomintSprites()
+        self.facing = "front"      # pra onde está olhando: "front", "back", "left" ou "right"
+        self.frame_index = 0       # qual quadro da animação está na tela
+        self.frame_timer = 0.0
+        self.is_moving = False
+
+        # self.rect é a área de COLISÃO (50x50); o desenho é 64x64 e fica centralizado nela
+        self.rect = pygame.Rect(0, 0, 50, 50)
         self.rect.center = self.screen_rect.center
 
         # posição exata com float para movimento suave
@@ -70,6 +76,11 @@ class Chocomint(Sprite):
         if input_dir.length() > 0:
             input_dir = input_dir.normalize()
             self.facing_dir = input_dir
+            # escolhe o lado do desenho (na diagonal, vale cima/baixo)
+            if abs(input_dir.x) > abs(input_dir.y):
+                self.facing = "right" if input_dir.x > 0 else "left"
+            else:
+                self.facing = "front" if input_dir.y > 0 else "back"
 
         # A VELOCIDADE ---- movimento normal vs. Patins (inércia/deslize), tipo de velocidade utilizada.
         if self.hit_timer > 0:
@@ -155,6 +166,21 @@ class Chocomint(Sprite):
         #se existir a bandeja.
         if self.held_tray: 
             self.held_tray.update_position(self.rect.center)
+
+        self.update_animation(dt)
+
+    def update_animation(self, dt):
+        """Troca o quadro do desenho de tempos em tempos, só enquanto ele está andando."""
+        self.is_moving = self.vel.length() > 30
+        if self.is_moving:
+            frame_time = 0.09 if self.status_skates_active else 0.15  # patins: pernas mais rápidas
+            self.frame_timer += dt
+            if self.frame_timer >= frame_time:
+                self.frame_timer = 0.0
+                self.frame_index = (self.frame_index + 1) % 60
+        else:
+            self.frame_index = 0
+            self.frame_timer = 0.0
         
     def draw(self):
         # desenha área do choque se estiver descarregando
@@ -165,13 +191,9 @@ class Chocomint(Sprite):
         if self.hit_timer > 0 and int(self.hit_timer * 15) % 2 == 0:
             return
 
-        # Muda a cor se estiver de patins (ciano brilhante) ou normal (azul)
-        color = (0, 220, 255) if self.status_skates_active else (70, 130, 230)
-        self.image.fill((0, 0, 0, 0))
-        pygame.draw.rect(self.image, color, (0, 0, 50, 50), border_radius=12)
-        self.screen.blit(self.image, self.rect)
-        if self.held_tray:
-            self.held_tray.draw(self.screen)
+        image = self.sprites.get(self.facing, self.status_skates_active, self.is_moving,
+                                 self.held_tray is not None, self.frame_index)
+        self.screen.blit(image, image.get_rect(center=self.rect.center))
 
     def throw_food(self, foods):
         """Arremessa a última comida da bandeja na direção em que o Chocomint está olhando, checando se ."""

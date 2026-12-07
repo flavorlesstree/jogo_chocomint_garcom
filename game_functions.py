@@ -1,27 +1,31 @@
 import random
 
 def game_over(stats):
-    """Verifica se o jogo acabou, seja por tempo ou por estresse."""
+    """Verifica se o jogo acabou: choque, tempo ou clientes demais indo embora."""
     if stats.gave_shock:
         return True
     if stats.time_left <= 0:
         return True
-    if stats.missed_orders >= stats.settings.max_missed_orders:
+    if stats.lives <= 0:
         return True
     return False
 
 def game_over_reason(stats):
-    """Retorna a razão pela qual o jogo acabou."""
+    """Retorna a razão pela qual o jogo acabou (texto, código).
+
+    O código também é o nome da imagem de fundo da tela de game over:
+    sprites/gameover/<código>.png
+    """
     # motivos para dar game over:
     # eletrificou alguém
-    # errou comidas demais
     # tempo acabou
+    # perdeu todas as vidas (clientes foram embora)
     if stats.gave_shock:
         return "Eletrizou alguém", "gave_someone_a_shock"
     if stats.time_left <= 0:
         return "Perdeu o tempo", "runned_out_of_time"
-    if stats.missed_orders >= stats.settings.max_missed_orders:
-        return "Errou muitas comidas", "too_many_wrong_orders"
+    if stats.lives <= 0:
+        return "Muitos clientes foram embora", "too_many_wrong_orders"
     return None, None
 
 def game_over_mocking_you(stats):
