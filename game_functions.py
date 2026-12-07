@@ -36,9 +36,9 @@ def game_over_mocking_you(stats):
             "Os outros não tem culpa pelas suas emoções. Se controle melhor.",
             "Respira, inspira, respira, inspira..."
         ],
-        "runned_out_of_time": [ #TODO: você sempre perde.
+        "runned_out_of_time": [
             "Se você fosse mais organizado, teria terminado a tempo.",
-            "*SNAP* *SNAP*! Você tem que ser mais rápido.",
+            "Você tem que ser mais rápido.",
             "Aqui somos mais que uma empresa, somos família. Você quer mesmo atrapalhar seus irmãos e irmãs?",
             "Já pensou em ser mais eficiente?"
         ],

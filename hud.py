@@ -20,6 +20,7 @@ class Hud:
         self.draw_lives(stats)
         self.draw_time(stats)
         self.draw_notes(chocomint)
+        self.draw_tray(chocomint)
 
     # ---------- estresse (cima, esquerda) ----------
     def draw_stress(self, chocomint):
@@ -97,11 +98,10 @@ class Hud:
 
     # ---------- bloquinho de anotações (baixo, esquerda) ----------
     def draw_notes(self, chocomint):
-        #TODO: você tem que clicar para aparecer, apertando um botão.
         height = self.settings.screen_height
         box = pygame.Rect(20, height - 130, 380, 110)
-        notes_words = self.font.render("Anotações", True, self.text_color)
-        self.screen.blit(notes_words, (box.x, box.y - 24))
+        label = self.font.render("Anotações", True, self.text_color)
+        self.screen.blit(label, (box.x, box.y - 24))
 
         pygame.draw.rect(self.screen, (255, 250, 220), box, border_radius=8)
         pygame.draw.rect(self.screen, self.text_color, box, 2, border_radius=8)
@@ -118,3 +118,16 @@ class Hud:
         for i, text in enumerate(lines):
             rendered = self.font_small.render(text, True, self.text_color)
             self.screen.blit(rendered, (box.x + 10, box.y + 8 + i * 23))
+
+    # ---------- o que está na bandeja (cima, meio) ----------
+    def draw_tray(self, chocomint):
+        label = self.font.render("Bandeja", True, self.text_color)
+        self.screen.blit(label, (430, 88))
+        foods = chocomint.held_tray.foods if chocomint.held_tray else []
+        for i in range(3):
+            slot = pygame.Rect(520 + i * 46, 78, 42, 42)
+            pygame.draw.rect(self.screen, (235, 230, 215), slot, border_radius=8)
+            pygame.draw.rect(self.screen, self.text_color, slot, 2, border_radius=8)
+            if i < len(foods):
+                image = foods[i].image
+                self.screen.blit(image, image.get_rect(center=slot.center))

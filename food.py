@@ -42,6 +42,7 @@ class Food(Sprite):
         if not self.screen.get_rect().colliderect(self.rect):
             self.kill()
             return "wasted"
+
         #retorna se a comida colidiu com alguma mesa
         for table in tables:
             if self.rect.colliderect(table.rect) and table.status == "waiting_for_food":
