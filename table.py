@@ -12,9 +12,8 @@ class Table(Sprite):
         self.settings = settings
         self.real_id = real_id
         self.people_count = people_count
-
-        #TODO: Visual placeholder da mesa (retângulo marrom claro de 140x90)
-        #TODO: Depois você troca por: self.image = pygame.image.load('images/mesa.png')
+        
+        #TODO: placerholder. dps trocar :p
         self.image = pygame.Surface((140, 90))
         self.image.fill((190, 140, 90))
         pygame.draw.rect(self.image, (110, 75, 45), (0, 0, 140, 90), 4)

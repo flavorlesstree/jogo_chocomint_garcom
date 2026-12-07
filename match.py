@@ -11,8 +11,6 @@ from sabotage import Sabotage
 
 class Match:
     """Uma partida: junta o Chocomint, as mesas, o balcão, as comidas e o HUD.
-
-    É aqui que mora o que antes ficava solto dentro do laço do yes_sir.py.
     """
 
     def __init__(self, screen, settings, stats):
