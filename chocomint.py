@@ -44,7 +44,7 @@ class Chocomint(Sprite):
         self.shock_timer = self.settings.shock_duration 
         self.stress = 0
 
-    def update(self, dt, tables, counter, foods=None):
+    def update(self, dt, tables, foods=None):
         # Desconta o tempo do pisca-pisca
         if self.hit_timer > 0:
             self.hit_timer -= dt

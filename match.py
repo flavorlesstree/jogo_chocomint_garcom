@@ -10,8 +10,6 @@ from spawner import OrderSpawner
 
 class Match:
     """Uma partida: junta o Chocomint, as mesas, o balcão, as comidas e o HUD.
-
-    É aqui que mora o que antes ficava solto dentro do laço do yes_sir.py.
     """
 
     def __init__(self, screen, settings, stats):
@@ -38,6 +36,7 @@ class Match:
 
     # ---------- teclas apertadas UMA vez (os movimentos ficam no Chocomint) ----------
     def handle_event(self, event):
+        #TODO: apertar botão de aparecer as notas.
         if event.type == pygame.KEYDOWN:
             if event.key in (pygame.K_LSHIFT, pygame.K_RSHIFT):
                 self.chocomint.status_skates_active = not self.chocomint.status_skates_active
@@ -64,7 +63,7 @@ class Match:
             elif hit:
                 self.resolve_food(food, hit)
 
-        self.chocomint.update(dt, self.tables, self.counter, self.foods)
+        self.chocomint.update(dt, self.tables, self.foods)
         self.counter.update(dt)
         self.check_shock()
 

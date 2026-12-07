@@ -1,5 +1,4 @@
 """Carrega imagens usando caminhos RELATIVOS À PASTA DO PROJETO.
-
 Assim o jogo abre certo independente de onde o terminal estiver (não depende do
 "diretório atual"). Se a imagem não existir, devolve um quadrado colorido no
 lugar, então o jogo nunca quebra por falta de sprite.
@@ -13,16 +12,13 @@ BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 # guarda as imagens já carregadas, pra não ler o mesmo arquivo do disco toda hora
 _cache = {}
 
-
 def asset_path(*parts):
     """Monta o caminho de um arquivo a partir da pasta do projeto."""
     return os.path.join(BASE_DIR, *parts)
 
-
 def image_exists(*parts):
     """Diz se o arquivo existe (usado nas telas de game over personalizadas)."""
     return os.path.exists(asset_path(*parts))
-
 
 def load_image(filename, size=None, keep_ratio=False, fallback_color=(200, 60, 60)):
     """Carrega uma imagem da pasta 'sprites'.

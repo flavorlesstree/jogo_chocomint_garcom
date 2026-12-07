@@ -97,10 +97,11 @@ class Hud:
 
     # ---------- bloquinho de anotações (baixo, esquerda) ----------
     def draw_notes(self, chocomint):
+        #TODO: você tem que clicar para aparecer, apertando um botão.
         height = self.settings.screen_height
         box = pygame.Rect(20, height - 130, 380, 110)
-        label = self.font.render("Anotações", True, self.text_color)
-        self.screen.blit(label, (box.x, box.y - 24))
+        notes_words = self.font.render("Anotações", True, self.text_color)
+        self.screen.blit(notes_words, (box.x, box.y - 24))
 
         pygame.draw.rect(self.screen, (255, 250, 220), box, border_radius=8)
         pygame.draw.rect(self.screen, self.text_color, box, 2, border_radius=8)
