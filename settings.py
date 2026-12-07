@@ -44,6 +44,12 @@ class Settings:
         self.score_per_order = 20       # pontos extras por completar o pedido da mesa
         self.time_penalty_wrong = 5     # segundos perdidos ao errar um prato
         self.time_bonus_per_order = 4   # segundos ganhos ao completar um pedido
+
+        # sabotagens
+        self.sabotage_enabled = True    # False desliga todas (bom pra testar o resto do jogo)
+        self.sabotage_first_delay = 15  # segundos até a primeira sabotagem
+        self.sabotage_interval = 18     # tempo médio (s) entre uma sabotagem e a próxima
+        self.sabotage_flash = 1.2       # segundos que o que foi sabotado pisca (a pista pro jogador)
         self.time_to_do_food = 1500
 
         self.diner_menu = ["Hambúrguer", "Batata Frita", "Refrigerante", "Panqueca", "Omelete"]

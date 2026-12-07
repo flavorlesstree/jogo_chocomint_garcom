@@ -9,7 +9,7 @@ from assets import load_image
 
 # Tamanho do desenho na tela: 1 = 64x64 (original), 2 = 128x128. Use só números inteiros,
 # senão o pixel art fica borrado. A área de colisão (50x50) não muda.
-SPRITE_SCALE = 1
+SPRITE_SCALE = 2
 
 # nomes dos arquivos em sprites/chocomint/spr_chocomint_<nome>.png
 _front_walk = [

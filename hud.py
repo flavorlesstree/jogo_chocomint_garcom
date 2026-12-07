@@ -13,13 +13,13 @@ class Hud:
         self.font_small = pygame.font.Font(None, 24)
         self.text_color = (60, 60, 60)
 
-    def draw(self, stats, chocomint):
+    def draw(self, stats, chocomint, sabotage=None):
         """Desenha o HUD completo na tela."""
         self.draw_stress(chocomint)
         self.draw_score(stats)
         self.draw_lives(stats)
         self.draw_time(stats)
-        self.draw_notes(chocomint)
+        self.draw_notes(chocomint, sabotage)
         self.draw_tray(chocomint)
 
     # ---------- estresse (cima, esquerda) ----------
@@ -97,21 +97,28 @@ class Hud:
         self.screen.blit(seconds, seconds.get_rect(center=bar.center))
 
     # ---------- bloquinho de anotações (baixo, esquerda) ----------
-    def draw_notes(self, chocomint):
+    def draw_notes(self, chocomint, sabotage=None):
         height = self.settings.screen_height
         box = pygame.Rect(20, height - 130, 380, 110)
         label = self.font.render("Anotações", True, self.text_color)
         self.screen.blit(label, (box.x, box.y - 24))
 
         pygame.draw.rect(self.screen, (255, 250, 220), box, border_radius=8)
-        pygame.draw.rect(self.screen, self.text_color, box, 2, border_radius=8)
+        border, width = self.text_color, 2
+        if sabotage and sabotage.note_flash > 0 and int(sabotage.note_flash * 8) % 2 == 0:
+            border, width = (220, 50, 50), 4  # a borda pisca quando o bloquinho é sabotado
+        pygame.draw.rect(self.screen, border, box, width, border_radius=8)
 
         lines = []
         for table_id, orders in chocomint.notes.items():
             if orders:
+                shown_id = table_id
+                if sabotage:  # o bloquinho pergunta o que mostrar; os dados de verdade não mudam
+                    shown_id = sabotage.note_number(table_id)
+                    orders = sabotage.orders_in_note(table_id, orders)
                 # 'orders' é uma lista de listas (uma por pessoa): junta tudo em uma lista só
                 foods = [food for person in orders for food in person]
-                lines.append(f"Mesa {table_id}: " + ", ".join(foods))
+                lines.append(f"Mesa {shown_id}: " + ", ".join(foods))
         if not lines:
             lines = ["(vazio)"]
 

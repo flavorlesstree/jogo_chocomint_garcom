@@ -5,8 +5,9 @@ from assets import load_image
 
 class Table(Sprite):
     """Representa uma mesa do restaurante que faz pedidos."""
-    def __init__(self, screen, settings, real_id, x, y, people_count=2):
+    def __init__(self, screen, settings, real_id, x, y, people_count=2, sabotage=None):
         super().__init__()
+        self.sabotage = sabotage  # quem decide que número mostrar na placa (None = sem sabotagem)
         self.screen = screen
         self.settings = settings
         self.real_id = real_id
@@ -121,7 +122,12 @@ class Table(Sprite):
                 self.screen.blit(self.client_image, self.client_image.get_rect(center=(x, self.rect.top + 24)))
 
         # Desenha o número da mesa ("Mesa 1", etc.)
-        label = self.font.render(f"Mesa {self.real_id}", True, (255, 255, 255))
+        # a placa pergunta pra sabotagem qual número mostrar; o real_id (usado nas regras) nunca muda
+        shown_number = self.sabotage.sign_number(self.real_id) if self.sabotage else self.real_id
+        color = (255, 255, 255)
+        if self.sabotage and self.sabotage.sign_flash > 0 and int(self.sabotage.sign_flash * 8) % 2 == 0:
+            color = (255, 90, 90)  # pisca em vermelho quando as placas trocam
+        label = self.font.render(f"Mesa {shown_number}", True, color)
         label_rect = label.get_rect(center=(self.rect.centerx, self.rect.centery + 16))
         self.screen.blit(label, label_rect)
 

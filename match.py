@@ -6,6 +6,7 @@ from counter import Counter
 from table import Table
 from hud import Hud
 from spawner import OrderSpawner
+from sabotage import Sabotage
 
 
 class Match:
@@ -23,6 +24,7 @@ class Match:
         self.counter = Counter(screen, settings)
         self.hud = Hud(screen, settings)
         self.spawner = OrderSpawner(settings)
+        self.sabotage = Sabotage(settings)
         self.tables = Group()
         self.foods = Group()  # só as comidas que estão voando
 
@@ -34,7 +36,7 @@ class Match:
             (900, 320),  # Mesa 4 (baixo, direita)
         ]
         for index, (x, y) in enumerate(table_positions, start=1):
-            self.tables.add(Table(screen, settings, index, x, y))
+            self.tables.add(Table(screen, settings, index, x, y, sabotage=self.sabotage))
 
     # ---------- teclas apertadas UMA vez (os movimentos ficam no Chocomint) ----------
     def handle_event(self, event):
@@ -50,6 +52,7 @@ class Match:
     def update(self, dt):
         self.stats.time_left -= dt
         self.spawner.update(dt, self.tables)
+        self.sabotage.update(dt, self.tables, self.chocomint)
 
         # clientes perdem a paciência e vão embora
         for table in self.tables:
@@ -117,4 +120,4 @@ class Match:
             food.draw()
         self.counter.draw()
         self.chocomint.draw()
-        self.hud.draw(self.stats, self.chocomint)
+        self.hud.draw(self.stats, self.chocomint, self.sabotage)
