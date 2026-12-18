@@ -8,7 +8,6 @@ import game_functions as gf
 
 #TODO: ainda tenho q fazer os gráficos, não gostei da posição das mesas atualmente.
 
-
 class Game:
     """Controla qual tela está aberta: menu, partida ou game over."""
 

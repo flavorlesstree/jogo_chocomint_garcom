@@ -27,7 +27,6 @@ class Table(Sprite):
         #TODO: é uma ideia... mas, fazer com que cada cliente possa pedir mais de uma comida. então, o prato se ajusta para quantas comidas foram pedidas.
         self.has_order = False
         #estados possíveis: "empty", "wants_to_order", "waiting_for_food", "eating", "done"
-        #TODO:
         self.status = "empty"
 
         self.order = []

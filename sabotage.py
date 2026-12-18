@@ -3,13 +3,6 @@ import random
 
 class Sabotage:
     """As "mentiras" que o jogo conta ao jogador, de tempos em tempos.
-
-    REGRA DE OURO: os dados de verdade (real_id da mesa, o pedido real, as anotações do
-    Chocomint) NUNCA mudam. A sabotagem só muda o que a TELA MOSTRA. Quem desenha
-    (a mesa e o HUD) pergunta pra cá "que número eu mostro?" / "que comida eu mostro?".
-    Quando não tem sabotagem ativa, as perguntas devolvem o valor de verdade.
-    A entrega sempre confere pelo real_id, então decorar a posição das mesas protege.
-
     Sabotagens:
       - signs: as placas das mesas trocam de número entre si
       - note_numbers: o número de cada mesa, no bloquinho, troca
